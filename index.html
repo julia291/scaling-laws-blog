@@ -76,6 +76,7 @@ $$L(P) - L_\infty \;\propto\; P^{-\alpha}.$$
 <p>With n = 1, the model sees “served” but not “The dining hall”. Several continuations remain possible, even if their probabilities are known exactly. The minimum mean loss is H<sub>n</sub>, the conditional entropy for an n-token context. Longer context can lower this loss, but cannot raise it.</p>
 
 <h2>The Two Key Statistics of Text</h2>
+<p>Imagine trying to guess the next word in a sentence: when you only know the first two words, seeing a third word narrows down the possibilities a lot. By the time you already have 50 words of context, reading a 55th word only sharpens your guess slightly.</p>
 <p>The limiting value of H<sub>n</sub> is H<sub>∞</sub>. The paper uses the following form of Hilberg’s hypothesis, with decay exponent γ:</p>
 $$H_n - H_\infty \;\approx\; n^{-\gamma}.$$
 <p>With V tokens in the vocabulary, there are V<sup>n</sup> token strings of length n. Direct counts therefore become impractical as n grows. The authors estimate H<sub>n</sub> from model losses that change little when more training data are added, repeating this at several short context lengths. A power-law fit gives γ ≈ 0.325 on TinyStories, a dataset of short children’s stories. GPT-2, LLaMA, Mamba, and the counting-based infini-gram model give similar estimates.</p>
@@ -87,13 +88,14 @@ $$\|C(n)\| \;\approx\; n^{-\beta}.$$
 <p>The TinyStories estimate is β ≈ 0.88.</p>
 
 <h2>Deriving the Scaling Law</h2>
-<p>Correlations estimated from P tokens contain sampling noise, taken in the paper to be of order P<sup>−1/2</sup>. A fair coin can give 7 heads in 10 flips, a sampling error of 0.7 − 0.5 = 0.2.</p>
+<p>Correlations estimated from P tokens contain sampling noise, taken in the paper to be of order P<sup>−1/2</sup>. A fair coin can give 7 heads in 10 flips, a sampling error of 0.7 − 0.5 = 0.2, whereas flipping it 10,000 times washes out that random luck. Text works the same way: with a small dataset, unrelated words will occasionally appear near each other just by coincidence.</p>
 <p>Token correlations fall as n<sup>−β</sup>. The useful horizon is estimated by the distance where signal and noise become comparable, n*(P). Equating the signal and noise gives</p>
 $$[n^*(P)]^{-\beta} \sim \frac{1}{\sqrt{P}} \quad\Longrightarrow\quad n^*(P) \sim P^{1/(2\beta)}.$$
-<p>For TinyStories, we have β ≈ 0.88, so the horizon exponent is 1/(2β) ≈ 0.57. The corresponding horizon factors are 10<sup>0.57</sup> ≈ 3.7 for ten times the data and about 14 for a hundred times the data.</p>
+<p>For TinyStories, we have β ≈ 0.88, so the horizon exponent is 1/(2β) ≈ 0.57. The corresponding horizon factors are 10<sup>0.57</sup> ≈ 3.7 for ten times the data and about 14 for a hundred times the data. Because distant words in a story are only loosely tied together by overarching themes, their signals are faint and require massive amounts of data to stand out from random noise.</p>
 <p>A finite horizon omits information; the model can also use its available context imperfectly. The prediction assumes that this second error decreases faster with P than the first. The finite horizon then sets the leading excess loss.</p>
 <p>When the model’s context window is much longer than n*(P), the leading contribution to its excess loss is approximately</p>
 $$L(P) - H_\infty \;\approx\; H_{n^*(P)} - H_\infty.$$
+<p>In other words, training on P tokens gives the same result as putting blinders on an ideal model so that it can only read the last n*(P) words before the blank.</p>
 <p>Now we simply plug our horizon formula n*(P) ∼ P<sup>1/(2β)</sup> into Hilberg’s uncertainty decay law from earlier (H<sub>n</sub> − H<sub>∞</sub> ≈ n<sup>−γ</sup>):</p>
 $$L(P) - H_\infty \;\approx\; \big(P^{1/(2\beta)}\big)^{-\gamma} = P^{-\gamma/(2\beta)}.$$
 <p>Comparing this with the neural scaling law P<sup>−α</sup>, out pops a formula for the scaling exponent with zero free parameters: α = γ/(2β).</p>
